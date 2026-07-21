@@ -8,7 +8,7 @@ MT5_SERVER = os.environ.get("MT5_SERVER", "")
 MT5_TERMINAL_PATH = os.environ.get("MT5_TERMINAL_PATH", "")
 
 # --- Trading instrument ---
-SYMBOL = os.environ.get("SYMBOL", "EURUSD")
+SYMBOL = os.environ.get("SYMBOL", "XAUUSD")  # Gold vs USD; check your broker's exact symbol name/suffix
 TIMEFRAME = os.environ.get("TIMEFRAME", "M15")  # M1, M5, M15, M30, H1, H4, D1
 
 # --- Data / model paths ---
@@ -28,7 +28,11 @@ POLL_INTERVAL_SECONDS = int(os.environ.get("POLL_INTERVAL_SECONDS", "60"))
 LOOKBACK_BARS = int(os.environ.get("LOOKBACK_BARS", "500"))
 
 # --- Risk management defaults (used to populate the signal file) ---
+# Gold (XAUUSD) moves in much bigger absolute increments than forex majors,
+# so its SL/TP "pip" (= 0.01 price move, e.g. $0.01) distances need to be
+# far wider. These are just a starting point — tune them with backtest.py
+# for your timeframe before trading live.
 DEFAULT_LOT_SIZE = float(os.environ.get("DEFAULT_LOT_SIZE", "0.01"))
-DEFAULT_SL_PIPS = float(os.environ.get("DEFAULT_SL_PIPS", "30"))
-DEFAULT_TP_PIPS = float(os.environ.get("DEFAULT_TP_PIPS", "60"))
+DEFAULT_SL_PIPS = float(os.environ.get("DEFAULT_SL_PIPS", "200"))   # $2.00
+DEFAULT_TP_PIPS = float(os.environ.get("DEFAULT_TP_PIPS", "400"))   # $4.00
 MIN_CONFIDENCE = float(os.environ.get("MIN_CONFIDENCE", "0.60"))

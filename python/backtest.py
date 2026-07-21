@@ -7,13 +7,17 @@ is then closed at whichever comes first — stop-loss, take-profit, or the
 
 Usage:
     # Backtest on a local CSV, out-of-sample (last 20% of bars by default):
-    python -m python.backtest --csv data/EURUSD_M15.csv
+    python -m python.backtest --csv data/XAUUSD_M15.csv
 
     # Backtest using history pulled from a running MT5 terminal:
-    python -m python.backtest --symbol EURUSD --timeframe M15 --bars 5000
+    python -m python.backtest --symbol XAUUSD --timeframe M15 --bars 5000
 
     # Save the per-trade results for further analysis:
-    python -m python.backtest --csv data/EURUSD_M15.csv --trades-out trades.csv
+    python -m python.backtest --csv data/XAUUSD_M15.csv --trades-out trades.csv
+
+    # Forex pairs use a much smaller pip size than gold:
+    python -m python.backtest --csv data/EURUSD_M15.csv --pip-size 0.0001 \
+        --sl-pips 30 --tp-pips 60
 """
 import argparse
 import json
@@ -137,8 +141,8 @@ def main():
     parser.add_argument("--model", default=config.MODEL_PATH)
     parser.add_argument("--horizon", type=int, default=1,
                          help="Max bars to hold a trade if SL/TP isn't hit first")
-    parser.add_argument("--pip-size", type=float, default=0.0001,
-                         help="0.0001 for most pairs, 0.01 for JPY pairs")
+    parser.add_argument("--pip-size", type=float, default=0.01,
+                         help="0.01 for gold (XAUUSD) and JPY pairs, 0.0001 for most other forex pairs")
     parser.add_argument("--sl-pips", type=float, default=config.DEFAULT_SL_PIPS)
     parser.add_argument("--tp-pips", type=float, default=config.DEFAULT_TP_PIPS)
     parser.add_argument("--min-confidence", type=float, default=config.MIN_CONFIDENCE)

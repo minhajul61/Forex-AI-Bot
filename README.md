@@ -1,6 +1,9 @@
 # Forex AI Bot
 
-An AI-driven forex trading bot with a hybrid architecture:
+An AI-driven trading bot with a hybrid architecture. Defaults to trading
+**Gold (XAUUSD)**, but works with any symbol your broker offers — just
+change `SYMBOL` in `python/config.py` (and the pip-size/SL/TP flags, since
+gold's "pip" of $0.01 behaves very differently from a forex pair's).
 
 - **Python** trains a machine-learning model (RandomForest) on historical
   price data and generates BUY/SELL signals.
@@ -60,10 +63,10 @@ supports both (`fetch_rates_from_csv` / `fetch_rates`).
 
 ```bash
 # From a CSV:
-python -m python.train_model --csv data/EURUSD_M15.csv --out models/model.pkl
+python -m python.train_model --csv data/XAUUSD_M15.csv --out models/model.pkl
 
 # Or pull straight from a running MT5 terminal:
-python -m python.train_model --symbol EURUSD --timeframe M15 --bars 5000
+python -m python.train_model --symbol XAUUSD --timeframe M15 --bars 5000
 ```
 
 This prints test-set accuracy/precision/recall and saves the trained model
@@ -74,10 +77,10 @@ model's edge decays as market conditions shift.
 
 ```bash
 # From a CSV, evaluated out-of-sample (last 20% of bars by default):
-python -m python.backtest --csv data/EURUSD_M15.csv
+python -m python.backtest --csv data/XAUUSD_M15.csv
 
 # Or against live history from MT5, saving per-trade results:
-python -m python.backtest --symbol EURUSD --timeframe M15 --bars 5000 \
+python -m python.backtest --symbol XAUUSD --timeframe M15 --bars 5000 \
     --trades-out trades.csv
 ```
 
@@ -97,8 +100,8 @@ Key flags:
 | Flag | Meaning |
 |---|---|
 | `--test-size` | Fraction of the most recent bars to backtest on (default `0.2`, matching `train_model.py`'s train/test split so you're evaluating out-of-sample data). Set to `1.0` to run over everything — but that overlaps the training set and will look better than real performance. |
-| `--pip-size` | `0.0001` for most pairs, `0.01` for JPY pairs |
-| `--sl-pips` / `--tp-pips` | Same stop-loss/take-profit distances the EA uses |
+| `--pip-size` | `0.01` for gold (XAUUSD, default) and JPY pairs, `0.0001` for most other forex pairs |
+| `--sl-pips` / `--tp-pips` | Same stop-loss/take-profit distances the EA uses. Gold's defaults (200/400 = $2.00/$4.00) are far wider than a forex pair's (e.g. 30/60) — tune both via backtesting, don't just copy forex values onto gold. |
 | `--horizon` | Max bars to hold a trade before force-closing at the current close |
 | `--min-confidence` | Signals below this confidence are treated as HOLD |
 
@@ -145,12 +148,12 @@ Plain `key=value` lines (MQL5 has no built-in JSON parser):
 
 ```
 timestamp=2026-07-21T12:00:00Z
-symbol=EURUSD
+symbol=XAUUSD
 action=BUY
 confidence=0.72
 lot_size=0.01
-sl_pips=30
-tp_pips=60
+sl_pips=200
+tp_pips=400
 signal_id=1721563200000
 ```
 

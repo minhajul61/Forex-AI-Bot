@@ -2,10 +2,10 @@
 
 Usage:
     # Train from a local CSV (time, open, high, low, close, tick_volume):
-    python -m python.train_model --csv data/EURUSD_M15.csv
+    python -m python.train_model --csv data/XAUUSD_M15.csv
 
     # Train from live history pulled from a running MT5 terminal:
-    python -m python.train_model --symbol EURUSD --timeframe M15 --bars 5000
+    python -m python.train_model --symbol XAUUSD --timeframe M15 --bars 5000
 """
 import argparse
 
