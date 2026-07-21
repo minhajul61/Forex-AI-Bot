@@ -100,3 +100,17 @@ def fetch_rates_from_csv(path: str) -> pd.DataFrame:
     if missing:
         raise ValueError(f"CSV is missing required columns: {missing}")
     return df.sort_values("time").reset_index(drop=True)
+
+
+def load_ohlc(csv_path: str = None, symbol: str = None, timeframe: str = None,
+              bars: int = 5000) -> pd.DataFrame:
+    """Convenience wrapper shared by the training and backtesting CLIs:
+    load from `csv_path` if given, otherwise pull `bars` candles for
+    `symbol`/`timeframe` from a running MT5 terminal."""
+    if csv_path:
+        return fetch_rates_from_csv(csv_path)
+    connect()
+    try:
+        return fetch_rates(symbol, timeframe, bars)
+    finally:
+        disconnect()

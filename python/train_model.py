@@ -14,19 +14,9 @@ from sklearn.metrics import accuracy_score, classification_report
 from sklearn.model_selection import train_test_split
 
 from python import config
-from python.data_fetcher import connect, disconnect, fetch_rates, fetch_rates_from_csv
+from python.data_fetcher import load_ohlc
 from python.features import FEATURE_COLUMNS, build_training_frame
 from python.model import SignalModel
-
-
-def load_data(args) -> "pd.DataFrame":
-    if args.csv:
-        return fetch_rates_from_csv(args.csv)
-    connect()
-    try:
-        return fetch_rates(args.symbol, args.timeframe, args.bars)
-    finally:
-        disconnect()
 
 
 def main():
@@ -40,7 +30,8 @@ def main():
     parser.add_argument("--out", default=config.MODEL_PATH)
     args = parser.parse_args()
 
-    raw = load_data(args)
+    raw = load_ohlc(csv_path=args.csv, symbol=args.symbol,
+                     timeframe=args.timeframe, bars=args.bars)
     frame = build_training_frame(raw, horizon=args.horizon)
 
     X = frame[FEATURE_COLUMNS]

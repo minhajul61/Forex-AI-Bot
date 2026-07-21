@@ -24,6 +24,7 @@ python/
   data_fetcher.py       pulls OHLC candles from MT5 or a local CSV
   features.py           technical-indicator feature engineering
   train_model.py        CLI to train and save the RandomForest model
+  backtest.py            CLI to backtest the trained model on historical data
   model.py              loads the model and predicts a signal
   bridge.py             atomic read/write of the signal file
   signal_generator.py   live loop: predict -> write signal, on a timer
@@ -69,7 +70,43 @@ This prints test-set accuracy/precision/recall and saves the trained model
 to `models/model.pkl`. Re-run periodically as new data comes in — a forex
 model's edge decays as market conditions shift.
 
-## 3. Compile the Expert Advisor
+## 3. Backtest before going live
+
+```bash
+# From a CSV, evaluated out-of-sample (last 20% of bars by default):
+python -m python.backtest --csv data/EURUSD_M15.csv
+
+# Or against live history from MT5, saving per-trade results:
+python -m python.backtest --symbol EURUSD --timeframe M15 --bars 5000 \
+    --trades-out trades.csv
+```
+
+`backtest.py` reuses the trained model to generate a signal for every bar,
+then simulates one non-overlapping trade at a time: it enters at the
+**next** bar's open after a signal (never the same bar, to avoid
+look-ahead bias) and exits on whichever comes first — stop-loss,
+take-profit, or the `--horizon` bar limit. It prints:
+
+- `trades`, `win_rate`, `total_pips`, `avg_pips_per_trade`
+- `max_drawdown_pips` — worst peak-to-trough equity drop, in pips
+- `profit_factor` — gross profit / gross loss
+- `best_trade_pips` / `worst_trade_pips`
+
+Key flags:
+
+| Flag | Meaning |
+|---|---|
+| `--test-size` | Fraction of the most recent bars to backtest on (default `0.2`, matching `train_model.py`'s train/test split so you're evaluating out-of-sample data). Set to `1.0` to run over everything — but that overlaps the training set and will look better than real performance. |
+| `--pip-size` | `0.0001` for most pairs, `0.01` for JPY pairs |
+| `--sl-pips` / `--tp-pips` | Same stop-loss/take-profit distances the EA uses |
+| `--horizon` | Max bars to hold a trade before force-closing at the current close |
+| `--min-confidence` | Signals below this confidence are treated as HOLD |
+
+A backtest is not a guarantee of live results — it ignores spread/slippage
+beyond the SL/TP levels and assumes instant fills at the open price. Treat
+it as a sanity check, not proof of profitability.
+
+## 4. Compile the Expert Advisor
 
 `.ex5` is a compiled binary; it can only be produced by MetaEditor
 (part of the MT5 terminal, Windows-only), not from this codebase directly:
@@ -87,7 +124,7 @@ model's edge decays as market conditions shift.
      `InpEnableTrading = true` to let it place real orders.
    - Make sure "Algo Trading" is enabled in the MT5 toolbar.
 
-## 4. Run the live signal generator
+## 5. Run the live signal generator
 
 ```bash
 python -m python.signal_generator
